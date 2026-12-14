@@ -5,12 +5,12 @@
    دەقی واتساپیش ئامادە دەکات. هیچ پێویستی بە سێرڤەر یان build نییە —
    تەنها فایلەکان بکەرەوە (index.html) و کارەکە دەست پێدەکات.
 
-   وێنە: ./new_invite_bg.jpg  (١٥٣٦ × ٢٧٥٢)
+   وێنە: ./new_invite_bg.jpg  (٧٦٨ × ١٣٧٦)
    خاڵەکانی بەردەم «بەڕێز» لەم شوێنەدان (بە پیکسڵ لەسەر وێنەی
-   ١٥٣٦ × ٢٧٥٢):  x = ٢٩١ … ١٠٧٧ ،  y ≈ ١٦٣٤
+   ٧٦٨ × ١٣٧٦):  x = ١٤٦ … ٥٣٩ ،  y ≈ ٨١٧
    بۆیە ناو لەسەر ئەو هێڵە دادەنرێت:
-       centerX   = 684 / 1536 ≈ 0.445
-       baselineY = 1624 / 2752 ≈ 0.590   (بنەڕەتی نووسین لە سەرووی خاڵەکان)
+       centerX   = 342 / 768 ≈ 0.445
+       baselineY = 812 / 1376 ≈ 0.590   (بنەڕەتی نووسین لە سەرووی خاڵەکان)
    =================================================================== */
 
 (function () {
@@ -19,7 +19,7 @@
   /* ================= ١) ڕێکخستنی بنەڕەت (لێرە بگۆڕە) ================= */
 
   const CFG = {
-    imageSrc: "new_invite_bg.jpg?v=7", // وێنەی باکگراوند لە تەنیشت index.html
+    imageSrc: "new_invite_bg.jpg?v=8", // وێنەی باکگراوند لە تەنیشت index.html
 
     // شوێنی ناو (ڕێژە بۆ قەبارەی وێنە — ٠ … ١)
     centerX: 0.445,     // ناوەندی ئاسۆیی (ناوەندی خاڵەکان)
@@ -40,16 +40,16 @@
   const TEMPLATES = {
     "1": {
       // وێنەیەک کە دەقی یەکەم لەسەر چاپکراوە
-      image: "new_invite_bg.jpg?v=7",
+      image: "new_invite_bg.jpg?v=8",
       body:
         "خۆشحاڵ دەبین بە ئامادەبوونی بەڕێزتان لە مەراسیمی کردنەوەی لقی (دوو)ی مستەر کافێ.\n" +
         "هاتنتان مایەی خۆشحاڵیمانە.",
     },
     "2": {
       // وێنەیەک کە دەقی دووەم لەسەر چاپکراوە
-      image: "new_invite_bg_2.jpg?v=7",
-      // خاڵەکانی «بەڕێز» لەم وێنەیەدا ١٠px نزمترن (y ≈ ١٦٤٦ لەجیاتی ١٦٣٦)
-      baselineOffset: 10 / 2752,
+      image: "new_invite_bg_2.jpg?v=8",
+      // خاڵەکانی «بەڕێز» لەم وێنەیەدا ١٠px نزمترن
+      baselineOffset: 10 / 1376,
       body:
         "بەڕێزتان بانگێشت کراون بۆ مەراسیمی کردنەوەی لقی (دوو)ی مستەر کافێ،\n" +
         "ئامادەبوونتان مایەی خۆشحاڵیمانە.",
@@ -93,7 +93,7 @@
   /* ================= ٣) حاڵەت ================= */
 
   const state = {
-    fontPx: Math.round(CFG.fontRatio * 1536),
+    fontPx: Math.round(CFG.fontRatio * 768),
     baselineY: CFG.baselineY,
     centerX: CFG.centerX,
     color: CFG.color,
@@ -221,7 +221,7 @@
     return { px, ink };
   }
 
-  /* شوێن و قەبارەی ناو لەسەر کارتەکە (پیکسڵ لەسەر کانواسی ١٥٣٦ × ٢٧٥٢) */
+  /* شوێن و قەبارەی ناو لەسەر کارتەکە (پیکسڵ لەسەر قەبارەی وێنەی چالاک) */
   function computeNameLayout(name) {
     const { px, ink } = fitFont(state.fontPx, name);
     return {
@@ -598,7 +598,7 @@
     a3: { label: "A3", w: 841.89, h: 1190.551 }, // 297 × 420 mm
   };
 
-  const CARD_ASPECT = 2752 / 1536; // بەرزی / پانی کارت
+  const CARD_ASPECT = 1376 / 768; // بەرزی / پانی کارت
 
   /* باشترین ڕیزبەندیی کارتەکان لەسەر لاپەڕە (خۆکار: وێنەیی یان ئەستوونی) */
   function planLayout(count, paperKey, perPage) {
@@ -1089,8 +1089,8 @@
     try {
       bgImage = await getBackground(src);
     } catch (err) {
-      canvas.width = 1536;
-      canvas.height = 2752;
+      canvas.width = 768;
+      canvas.height = 1376;
       ctx.fillStyle = "#f0e6d8";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#6b543c";
