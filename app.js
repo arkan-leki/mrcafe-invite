@@ -19,7 +19,7 @@
   /* ================= ١) ڕێکخستنی بنەڕەت (لێرە بگۆڕە) ================= */
 
   const CFG = {
-    imageSrc: "new_invite_bg.jpg?v=8", // وێنەی باکگراوند لە تەنیشت index.html
+    imageSrc: "new_invite_bg_clean.jpg?v=10", // وێنەی باکگراوند لە تەنیشت index.html
 
     // شوێنی ناو (ڕێژە بۆ قەبارەی وێنە — ٠ … ١)
     centerX: 0.445,     // ناوەندی ئاسۆیی (ناوەندی خاڵەکان)
@@ -40,21 +40,27 @@
   const TEMPLATES = {
     "1": {
       // وێنەیەک کە دەقی یەکەم لەسەر چاپکراوە
-      image: "new_invite_bg.jpg?v=8",
+      image: "new_invite_bg_clean.jpg?v=10",
       body:
-        "خۆشحاڵ دەبین بە ئامادەبوونی بەڕێزتان لە مەراسیمی کردنەوەی لقی (دوو)ی مستەر کافێ.\n" +
+        "خۆشحاڵ دەبین بە ئامادەبوونی بەڕێزتان لە\n" +
+        "مەراسیمی کردنەوەی لقی (نوێ)ی مستەر کافێ.\n" +
         "هاتنتان مایەی خۆشحاڵیمانە.",
     },
     "2": {
       // وێنەیەک کە دەقی دووەم لەسەر چاپکراوە
-      image: "new_invite_bg_2.jpg?v=8",
+      image: "new_invite_bg_2_clean.jpg?v=10",
       // خاڵەکانی «بەڕێز» لەم وێنەیەدا ١٠px نزمترن
       baselineOffset: 10 / 1376,
       body:
-        "بەڕێزتان بانگێشت کراون بۆ مەراسیمی کردنەوەی لقی (دوو)ی مستەر کافێ،\n" +
+        "بەڕێزتان بانگهێشت کراون بۆ مەراسیمی\n" +
+        "کردنەوەی لقی (نوێ)ی مستەر کافێ،\n" +
         "ئامادەبوونتان مایەی خۆشحاڵیمانە.",
     },
   };
+
+  const DEFAULT_DATE = "2026-12-15";
+  const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const WEEKDAYS_KU = ["یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"];
 
   const LOCATION_LINE = "شوێن: قوتابخانەی لەیلان قاسم — کەلار، تەنیشت بۆکۆپیی کردن";
 
@@ -67,6 +73,8 @@
 
   const ui = {
     name: el("guestName"),
+    body: el("bodyText"),
+    date: el("eventDate"),
     template: el("template"),
     fontSize: el("fontSize"),
     fontSizeOut: el("fontSizeOut"),
@@ -98,6 +106,8 @@
     centerX: CFG.centerX,
     color: CFG.color,
     template: "1",
+    bodies: {}, // دەقی دەستکاریکراوی هەر قاڵبێک
+    date: DEFAULT_DATE,
     pdfPaper: "a4",
     pdfPerPage: 1,
     pdfCutLines: false,
@@ -128,6 +138,20 @@
     return cleaned || "Guest";
   }
 
+  function bodyFor(templateId) {
+    const custom = state.bodies[templateId];
+    return typeof custom === "string" ? custom : TEMPLATES[templateId].body;
+  }
+
+  /* "2026-12-15" → دوو دێڕی بەروار (ئینگلیزی و کوردی) */
+  function dateLines(iso) {
+    const [y, m, d] = (iso || "").split("-").map(Number);
+    if (!y || !m || !d) return null;
+    const day = new Date(y, m - 1, d).getDay();
+    const kuNum = (n) => String(n).replace(/\d/g, (c) => "٠١٢٣٤٥٦٧٨٩"[c]);
+    return [`${WEEKDAYS_EN[day]} ${d}/${m}`, `${WEEKDAYS_KU[day]} ${kuNum(d)}/${kuNum(m)}`];
+  }
+
   function buildMessage(name, templateId) {
     const t = TEMPLATES[templateId] || TEMPLATES["1"];
     const clean = (name || "").trim();
@@ -139,7 +163,7 @@
       "بانگهێشتنامە",
       greeting,
       "",
-      t.body,
+      bodyFor(TEMPLATES[templateId] ? templateId : "1"),
       "",
       LOCATION_LINE,
     ].join("\n");
@@ -235,12 +259,55 @@
     };
   }
 
+  /* باکگراوند + دەقی نامە + بەروار (هەموو شتێک جگە لە ناو) */
+  function drawCard(g) {
+    const W = canvas.width;
+    const H = canvas.height;
+    const sx = W / 768;
+    const sy = H / 1376;
+
+    g.clearRect(0, 0, W, H);
+    g.drawImage(bgImage, 0, 0, W, H);
+
+    g.save();
+    g.direction = "rtl";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = CFG.color;
+
+    // دەقی نامە — فۆنت بچووک دەکرێتەوە هەتا لە چوارچێوەکەدا جێ ببێتەوە
+    const lines = bodyFor(state.template).trim().split("\n");
+    const maxW = 580 * sx;
+    const maxH = 165 * sy;
+    let px = 35 * sx;
+    const widest = () => {
+      g.font = `bold ${px}px ${CFG.fontFamily}`;
+      return Math.max(...lines.map((l) => g.measureText(l).width));
+    };
+    while (px > 8 && (widest() > maxW || lines.length * px * 1.55 > maxH)) px -= 1;
+    g.font = `bold ${px}px ${CFG.fontFamily}`;
+    const lh = Math.min(px * 1.65, maxH / lines.length);
+    const top = 940 * sy - (lh * (lines.length - 1)) / 2;
+    lines.forEach((line, i) => g.fillText(line, 385 * sx, top + i * lh));
+
+    const date = dateLines(state.date);
+    if (date) {
+      // کوردی لە سەرەوە (گەورە و تۆخ)، ئینگلیزی لە ژێرەوە
+      g.direction = "rtl";
+      g.font = `bold ${25 * sx}px ${CFG.fontFamily}`;
+      g.fillText(date[1], 264 * sx, 1190 * sy, 172 * sx);
+      g.direction = "ltr";
+      g.font = `${18 * sx}px Arial, Helvetica, sans-serif`;
+      g.fillText(date[0], 264 * sx, 1221 * sy, 172 * sx);
+    }
+    g.restore();
+  }
+
   function draw() {
     if (!ready) return;
 
-    // ١. باکگراوند — وێنەکە بە قەبارەی سەرەکی خۆی
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
+    // ١. کارتەکە بەبێ ناو
+    drawCard(ctx);
 
     // ٢. ناوی میوان لەسەر خاڵەکان
     const name = ui.name.value.trim();
@@ -281,6 +348,8 @@
         JSON.stringify({
           name: ui.name.value,
           template: ui.template.value,
+          bodies: state.bodies,
+          date: state.date,
           fontPx: state.fontPx,
           baselineY: state.baselineY,
           centerX: state.centerX,
@@ -305,6 +374,8 @@
         ui.template.value = saved.template;
         state.template = saved.template;
       }
+      if (saved.bodies && typeof saved.bodies === "object") state.bodies = saved.bodies;
+      if (typeof saved.date === "string") state.date = saved.date;
       if (Number.isFinite(saved.fontPx)) state.fontPx = saved.fontPx;
       if (Number.isFinite(saved.baselineY)) state.baselineY = saved.baselineY;
       if (Number.isFinite(saved.centerX)) state.centerX = saved.centerX;
@@ -342,6 +413,8 @@
 
   function syncControls() {
     ui.template.value = state.template;
+    ui.body.value = bodyFor(state.template);
+    ui.date.value = state.date;
     ui.fontSize.value = String(state.fontPx);
     ui.baseline.value = String(state.baselineY);
     ui.centerX.value = String(state.centerX);
@@ -361,7 +434,16 @@
     ui.template.addEventListener("change", () => {
       state.template = ui.template.value;
       // هەر دەقێک وێنەی خۆی هەیە — پێش کێشان وێنەکە دەگۆڕدرێت
+      ui.body.value = bodyFor(state.template);
       applyTemplateImage(state.template).then(render);
+    });
+    ui.body.addEventListener("input", () => {
+      state.bodies[state.template] = ui.body.value;
+      render();
+    });
+    ui.date.addEventListener("input", () => {
+      state.date = ui.date.value;
+      render();
     });
 
     ui.fontSize.addEventListener("input", () => {
@@ -404,8 +486,10 @@
       state.centerX = CFG.centerX;
       state.color = CFG.color;
       state.template = "1";
+      state.bodies = {};
+      state.date = DEFAULT_DATE;
       syncControls();
-      render();
+      applyTemplateImage("1").then(render);
       toast("ڕێکخستنەکان گەڕانەوە بۆ شێوەی بنەڕەت");
     });
 
@@ -855,7 +939,7 @@
       const c = document.createElement("canvas");
       c.width = canvas.width;
       c.height = canvas.height;
-      c.getContext("2d").drawImage(bgImage, 0, 0, c.width, c.height);
+      drawCard(c.getContext("2d"));
       c.toBlob(
         async (blob) => resolve(blob ? new Uint8Array(await blob.arrayBuffer()) : null),
         "image/jpeg",
