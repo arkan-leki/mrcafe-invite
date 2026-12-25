@@ -105,7 +105,7 @@
     baselineY: CFG.baselineY,
     centerX: CFG.centerX,
     color: CFG.color,
-    template: "1",
+    template: "2",
     bodies: {}, // دەقی دەستکاریکراوی هەر قاڵبێک
     date: DEFAULT_DATE,
     pdfPaper: "a4",
@@ -485,7 +485,7 @@
       state.baselineY = CFG.baselineY;
       state.centerX = CFG.centerX;
       state.color = CFG.color;
-      state.template = "1";
+      state.template = "2";
       state.bodies = {};
       state.date = DEFAULT_DATE;
       syncControls();
